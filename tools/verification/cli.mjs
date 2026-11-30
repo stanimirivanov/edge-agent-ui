@@ -2,21 +2,31 @@ import { spawnSync } from "node:child_process";
 import { rmSync } from "node:fs";
 
 const root = new URL("../../", import.meta.url);
-const browser = ["--filter", "@edge-agent/web-e2e", "test", "--project"];
+const browser = ["--filter", "@edge-agent/web-e2e", "test"];
+const buildPreviews = [["build"], ["build:research-preview"]];
+const browserProjects = [
+  ...browser,
+  "--project",
+  "browser",
+  "--project",
+  "research-preview",
+];
 const groups = new Map([
   [
     "acceptance",
     [["style:check"], ["typecheck"], ["architecture"], ["test"], ["build"]],
   ],
-  ["browser", [["build"], [...browser, "browser"]]],
-  ["browser-quality", [["build"], [...browser, "browser-quality"]]],
+  ["browser", [...buildPreviews, browserProjects]],
+  [
+    "browser-quality",
+    [...buildPreviews, [...browser, "--project", "browser-quality"]],
+  ],
   [
     "user-guide",
     [
-      ["build"],
+      ...buildPreviews,
       [
-        ...browser,
-        "browser",
+        ...browserProjects,
         "--grep",
         "@user-guide",
         "--reporter=line,../../tools/user-guide/reporter.mjs",
