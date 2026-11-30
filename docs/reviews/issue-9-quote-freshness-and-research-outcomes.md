@@ -14,15 +14,17 @@ Playwright 1.65.1 on Linux, a 1440 × 960 CSS pixel viewport, and mouse and keyb
 browser ran offline with zero HTTP(S) requests and zero uncaught page errors. The document
 SHA-256 was `b28ffde8a749b2565c9648dc2a0f02c8a431fa47993b738bfa225c472d057772`.
 
-1. From the Overview watchlist, select NVMQ (Novamere Silicon). Compare the price, quote
-   timestamp, and Expired Research outcome before and after about five seconds.
+1. From the Overview watchlist, select NVMQ (Novamere Silicon). Compare the price and quote
+   timestamp before and after about five seconds and check that the Research artifact remains
+   expired. Open Inspect provenance and close the dialog with Escape.
 2. Use the toolbar feed control to select Delayed · 15m, then Stale. Wait about five seconds in
    each mode. Restore Simulated live, note the latest mark, and select Disconnected. Wait again
    and compare with the preceding live mark.
-3. Restore Simulated live. Use Ctrl+K and Enter to open ARXQ (Aurora Lattice), then LUMQ (Lumen
-   Foundry). Open Inspect provenance for each and close it with Escape. On LUMQ, use the outcome
-   selector to stage Not observed. Repeat the feed switches and compare Projection checked with
-   the quote timestamp in each mode.
+3. Restore Simulated live. Press Ctrl+K, type `ARXQ`, and press Enter to open Aurora Lattice.
+   Open Inspect provenance and close the dialog with Escape. Press Ctrl+K, type `LUMQ`, and
+   press Enter to open Lumen Foundry. Open Inspect provenance and close the dialog with Escape.
+   On LUMQ, use the outcome selector to stage Not observed. Repeat the feed switches and
+   compare Projection checked with the quote timestamp in each mode.
 
 The seeded session resets on reload. The exact quote prices and times sampled below depend on
 the time taken between inputs.
@@ -37,7 +39,7 @@ the time taken between inputs.
 | Disconnected | 15:42:18 UTC and $87.56 throughout | After switching directly from live, the last received mark remained visible and froze. The notice says the feed is disconnected. |
 
 The page-level “As of” and the chart and Key statistics header stamps tracked the same quote
-time. The Fundamentals sample stayed at 12:17:00 UTC. The NVMQ Research outcome stayed Expired
+time. The Fundamentals sample stayed at 12:17:00 UTC. The NVMQ Research artifact remained expired
 with the same decision cutoff and retained evidence time in all four modes, including when the
 live price changed.
 
@@ -46,7 +48,7 @@ live price changed.
 | Scenario | What the screen showed |
 | --- | --- |
 | Published, ARXQ / RQ-018 | The card described a five-session ranking. The decision cutoff was 15:10:00 UTC and latest retained evidence was 15:08:30 UTC. Inspect provenance named the seeded daily-bar cohort and repeated the evidence time. |
-| Expired, NVMQ / RQ-019 | The card said an expiry fact ended the Research artifact’s active lifecycle and its original evidence and cutoff remained available. It showed the same 15:10:00 UTC cutoff and 15:08:30 UTC evidence time. Inspect provenance exposed the original decision and evidence. The card gave no effective expiry time. |
+| Expired, NVMQ / RQ-019 | The card said an expiry fact ended the Research artifact’s active lifecycle and its original evidence and cutoff remained available. It showed the same 15:10:00 UTC cutoff and 15:08:30 UTC evidence time. Inspect provenance displayed the request ID, the seeded daily-bar cohort, the 15:08:30 UTC evidence timestamp, and the illustrative five-session horizon. The card gave no effective expiry time. |
 | Abstention, LUMQ / RQ-021 | The card described a terminal outcome due to insufficient admitted evidence history. It showed the 15:10:00 UTC cutoff and put “Insufficient history” under “Latest retained evidence”. Inspect provenance reused the published-style claim about the seeded daily-bar cohort and the five-session decision horizon and gave an evidence time of 15:08:30 UTC. The dialog left the reason for the Abstention unexplained and made the available evidence unclear. |
 | Not observed, LUMQ / RQ-021 | The display said the Projection had yet to observe the request. It showed “Requested at” at 15:09:57 UTC and “Projection checked”, with no decision cutoff, retained evidence time, or provenance action. The status persisted across all four feed modes. |
 
