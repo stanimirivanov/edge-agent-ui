@@ -19,8 +19,8 @@ SHA-256 was `b28ffde8a749b2565c9648dc2a0f02c8a431fa47993b738bfa225c472d057772`.
    Min. market cap ($B) and press Tab.
 2. Replace the query with `founded on Mars` and press Enter. Then replace it with
    `profitable semis below $10B` and press Enter. Compare the chips and results after each.
-   Set the minimum cap back to `20` and click Save current view. Clear filters, then select
-   Profitable semis and View 1 · Semiconductors in succession from Saved views.
+   Set the minimum cap back to `20`, press Tab, and click Save current view. Clear filters,
+   then select Profitable semis and View 1 · Semiconductors in succession from Saved views.
 3. Click the Ticker column header once, then select NVMQ (Novamere Silicon). Check Watching
    in Research. Open Overview, find NVMQ in Watchlist, and click Manage watchlist. In Alerts,
    click Remove on the NVMQ watchlist row, then click Undo in the notification.
@@ -32,8 +32,33 @@ SHA-256 was `b28ffde8a749b2565c9648dc2a0f02c8a431fa47993b738bfa225c472d057772`.
 5. After the threshold is reached, switch to Stale and wait about five seconds. Compare the
    NVMQ and ARXQ alerts. Then switch to Delayed · 15m and check NVMQ again after a few seconds.
 
-The seeded session resets on reload. Complete the steps in one session. The quote and the
-exact time it first meets the threshold depend on how long the preceding inputs take.
+The seeded session resets on reload. Complete the manual steps in one session. A new quote
+tick occurs every 2.4 seconds, so the time spent on earlier steps can change the sampled prices
+and when the alert reaches the threshold.
+
+### Replay the recorded alert samples
+
+A focused follow-up in offline Chromium verified the recorded prices and alert states with
+Playwright's clock paused. In a fresh Playwright page, run these calls before navigating to
+the prototype's local file URL.
+
+```js
+await page.clock.install({ time: new Date("2026-11-30T15:42:00Z") });
+await page.clock.pauseAt(new Date("2026-11-30T15:42:10Z"));
+```
+
+1. After navigation, use Ctrl+K, search for `NVMQ`, and press Enter. Use Ctrl+K again to open
+   Alerts. Leave Condition on At or above and create the NVMQ alert with `87.55`. Verify the
+   $87.49 mark and Watching status at 15:42:00 UTC. The replay used `{ force: true }` for
+   Playwright button clicks with the clock paused.
+2. Switch to Disconnected and `await page.clock.runFor(5000)`. Verify the retained mark and
+   Paused status. Restore Simulated live and check the $87.58 mark and reached status at
+   15:42:06 UTC immediately.
+3. Run `await page.clock.runFor(2400)` to see $87.52 at 15:42:09 UTC, then
+   `await page.clock.runFor(7200)` to see $87.56 at 15:42:18 UTC. The reached time stays fixed.
+4. Switch to Stale and `await page.clock.runFor(5000)`. Compare both alerts and the frozen mark.
+   Switch to Delayed · 15m and check $87.44 at 15:27:24 UTC immediately. Run
+   `await page.clock.runFor(4800)` and verify $87.46 at 15:27:30 UTC with the same reached time.
 
 ## Observed filters and saved views
 
