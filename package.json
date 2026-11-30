@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "pnpm --filter @edge-agent/web dev",
+    "dev:research": "pnpm --filter @edge-agent/web dev --mode research-fixtures",
+    "build:research-preview": "pnpm --filter @edge-agent/web build --mode research-fixtures",
     "build": "pnpm --filter @edge-agent/web build",
     "typecheck": "pnpm --filter @edge-agent/web typecheck && pnpm --filter @edge-agent/web-e2e typecheck",
     "style:check": "biome ci .",

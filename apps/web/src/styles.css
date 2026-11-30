@@ -71,4 +71,101 @@
   .skip-link:focus {
     @apply absolute top-2 left-2 z-10 rounded bg-white px-3 py-2;
   }
+
+  .connection-preview {
+    @apply bg-teal-100 text-teal-950;
+  }
+
+  .research-layout {
+    @apply mt-7 grid max-w-6xl items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)];
+  }
+
+  .research-samples,
+  .research-outcome {
+    @apply rounded-xl border border-teal-900/15 bg-white;
+  }
+
+  .research-samples {
+    @apply p-4;
+  }
+
+  .research-samples h2 {
+    @apply mb-3 px-2 text-base font-semibold;
+  }
+
+  .research-samples ul {
+    @apply grid gap-2;
+  }
+
+  .research-samples button {
+    @apply w-full rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-semibold hover:bg-teal-50;
+  }
+
+  .research-samples button[aria-pressed="true"] {
+    @apply border-teal-700/30 bg-teal-50 text-teal-950 ring-inset ring-1 ring-teal-700/15;
+  }
+
+  .research-samples button span:last-child {
+    @apply mt-1 block text-xs font-normal text-muted;
+  }
+
+  .research-outcome {
+    @apply overflow-hidden;
+  }
+
+  .research-outcome-header {
+    @apply flex flex-wrap items-end justify-between gap-3 border-b border-teal-900/15 bg-teal-50/70 px-5 py-5 sm:px-7;
+  }
+
+  .research-expired .research-outcome-header {
+    @apply bg-amber-50;
+  }
+
+  .research-abstention .research-outcome-header {
+    @apply bg-slate-100;
+  }
+
+  .research-request {
+    @apply mb-1 text-sm font-medium text-muted;
+  }
+
+  .research-outcome-header h2 {
+    @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+
+  .research-instrument {
+    @apply grid rounded-md border border-teal-900/15 bg-white px-3 py-2 text-sm;
+  }
+
+  .research-instrument span {
+    @apply text-xs text-muted;
+  }
+
+  .research-finding {
+    @apply px-5 pt-5 text-base leading-relaxed sm:px-7;
+  }
+
+  .research-facts {
+    @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-5 gap-y-4 px-5 py-5 sm:px-7;
+  }
+
+  .research-facts dt {
+    @apply mb-1 text-sm font-medium text-muted;
+  }
+
+  .research-facts dd {
+    @apply text-sm font-semibold tabular-nums;
+  }
+
+  .research-evidence {
+    @apply border-t border-teal-900/15;
+  }
+
+  .research-evidence summary {
+    @apply cursor-pointer px-5 py-4 text-sm font-semibold hover:bg-teal-50 focus-visible:-outline-offset-4 sm:px-7;
+  }
+
+  .research-evidence .research-facts {
+    @apply pt-0;
+  }
 }
