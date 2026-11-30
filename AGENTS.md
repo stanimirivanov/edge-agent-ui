@@ -25,5 +25,9 @@ changes terminology, domain behavior, or an architecture decision.
   artifact. Consume published backend contracts and leave domain and policy
   decisions with the backend. Read the [ownership and promotion contract](https://github.com/stanimirivanov/edge-agent-gitops/blob/main/docs/architecture/ownership-and-promotion.md)
   for release and deployment work.
-- This repository has no executable verification entry point yet. Document its
-  build and verification commands when introducing the first implementation.
+- App composition owns routes and providers. Keep features independent and use
+  public feature entries. Keep feature models pure and keep Effect execution
+  out of presentation components. Follow the
+  [stack decision](docs/adr/0002-build-a-static-solid-workspace.md).
+- Run `pnpm check` for changes and the applicable browser groups in the
+  [verification guide](README.md#verify-the-workspace).
