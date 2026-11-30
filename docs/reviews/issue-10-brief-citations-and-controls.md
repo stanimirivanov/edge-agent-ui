@@ -21,10 +21,14 @@ SHA-256 was `b28ffde8a749b2565c9648dc2a0f02c8a431fa47993b738bfa225c472d057772`.
    the chart quote to advance, then click Session price sample and compare the dialog with
    the captured claim. Close it with Escape. Repeat for Quarterly earnings and Simulation
    account exposure.
-3. Click the “3 reviewed sources” disclosure to collapse it. Press Tab to reach Dismiss and
+3. In Research, find “Aurora Lattice posts a quarterly update” under Company news. Compare
+   the story’s timestamp and EPS figures with the Brief’s Quarterly earnings claim and
+   dialog. Click the story’s Source item button and compare the dialogs. Press Escape, then
+   check Q2 '26 and Q3 '26 in Fundamentals under Earnings per share.
+4. Click the “3 reviewed sources” disclosure to collapse it. Press Tab to reach Dismiss and
    Enter to activate it. Press Enter on Undo dismissal and check the disclosure state.
    Reopen Session price sample and compare its timestamp and claim with the earlier dialog.
-4. Close the source dialog with Escape. Click Paper order in the toolbar, check the draft,
+5. Close the source dialog with Escape. Click Paper order in the toolbar, check the draft,
    then close it with Escape.
 
 The seeded session resets on reload. The sampled quote and Brief times depend on the time
@@ -57,13 +61,19 @@ Whether a reader can predict those effects from the labels remains untested.
 | Simulation account exposure | 15:42:03 UTC | The account held 38 shares marked at $129.01 per share. |
 
 Each citation opened its titled dialog with “ARXQ · Synthetic source” and an item timestamp.
-The dialog repeated the claim verbatim. The ticker, title, and time identify the captured
-synthetic item. Verification is limited to those fields and the repeated text, with no
-underlying report or account record to inspect in the dialog. Focus went to Close dialog
-and Escape returned it to the originating citation.
+The dialog repeated the claim verbatim and exposed the captured item's ticker, title, and
+time. Focus went to Close dialog and Escape returned it to the originating citation.
+
+The Company news story “Aurora Lattice posts a quarterly update” showed ARXQ at 14:59:00 UTC
+and the same seeded EPS figures, $1.29 latest and $1.32 prior. Its Source item button opened
+the same Quarterly earnings dialog, with identical wording and timestamp. Fundamentals
+listed $1.32 for Q2 '26 and $1.29 for Q3 '26. Company news gives readers a separate path to
+the same synthetic item, and Fundamentals lets them check the figures by quarter. All
+three surfaces use the prototype’s seeded data.
 
 The Brief header and disclosure both showed 15:42:03 UTC, which matched the captured price
-and exposure items. The earnings item carried its own earlier timestamp. As the chart moved
+and exposure items. Both Brief timestamps use the quote tick sampled when generation
+finishes. The earnings item carried its own earlier timestamp. As the chart moved
 from $129.01 at 15:42:03 UTC to $128.98 at 15:42:06 UTC, the price claim and its dialog stayed
 at $129.01 for 15:42:03 UTC. The same capture was still there after undo. The repeated, unlabeled
 Brief time could be read as a freshness time for all three items.
@@ -83,8 +93,9 @@ or submission.
 - **Revise the disclosure and dismissal copy.** Use “Show Brief and sources” and “Hide Brief
   and sources” for the disclosure, with the source count alongside. Label the dismissal action
   “Dismiss Brief” and preserve the prior expanded or collapsed state on undo.
-- **Revise the time and source labels.** Use one labeled Brief capture time and retain a
-  separately labeled time for each source. Use item-specific values or a source excerpt that
+- **Revise the time and source labels.** Show the captured quote tick once as “Quote as of”
+  and retain a separately labeled time for each source. Show generation time only if the
+  application records it independently. Use item-specific values or a source excerpt that
   a reader can inspect alongside the claim.
 - **Defer connected Brief evidence until its contract is defined.** Keep synthetic evidence
   in the prototype and use owner-published source data and access rules for any connected
