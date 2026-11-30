@@ -1,0 +1,27 @@
+{
+  "name": "edge-agent-ui",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @edge-agent/web dev",
+    "build": "pnpm --filter @edge-agent/web build",
+    "typecheck": "pnpm --filter @edge-agent/web typecheck && pnpm --filter @edge-agent/web-e2e typecheck",
+    "style:check": "biome ci .",
+    "architecture": "depcruise --config .dependency-cruiser.cjs apps/web/src",
+    "test": "pnpm --filter @edge-agent/web test && node --test tools/*/*.test.mjs",
+    "check": "node tools/verification/cli.mjs --group acceptance",
+    "e2e": "node tools/verification/cli.mjs --group browser",
+    "guide:generate": "node tools/verification/cli.mjs --group user-guide",
+    "verify": "node tools/verification/cli.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "24.19.1",
+    "dependency-cruiser": "18.7.2",
+    "typescript": "7.0.2"
+  }
+}

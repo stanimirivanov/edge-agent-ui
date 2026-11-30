@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, sans-serif;
+  --color-canvas: #f0f3f2;
+  --color-ink: #102623;
+  --color-muted: #4c615c;
+  --color-rail: #112a27;
+  --color-rail-text: #f7faf7;
+  --color-rail-active: #274641;
+  --color-focus: #087e76;
+  --color-pending: #fff1cc;
+  --color-pending-text: #583c00;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-focus;
+  }
+
+  h1 {
+    @apply mb-4 text-4xl font-semibold tracking-tight sm:text-5xl;
+  }
+
+  main > p:not(.connection) {
+    @apply max-w-prose text-base leading-relaxed text-muted;
+  }
+
+  main a {
+    @apply underline;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-1;
+  }
+
+  .sidebar {
+    @apply bg-rail p-5 text-rail-text md:p-7;
+  }
+
+  .wordmark {
+    @apply mb-3 block text-xl font-semibold tracking-tight md:mb-10;
+  }
+
+  nav {
+    @apply flex flex-wrap gap-2 md:flex-col;
+  }
+
+  nav a {
+    @apply rounded px-3 py-2 font-medium hover:bg-rail-active focus-visible:outline-rail-text;
+  }
+
+  nav a[aria-current="page"] {
+    @apply bg-rail-active underline underline-offset-4;
+  }
+
+  main {
+    @apply px-5 py-10 sm:px-10 md:px-16 md:py-16;
+  }
+
+  .connection {
+    @apply mb-5 inline-block rounded bg-pending px-3 py-1 text-sm font-semibold text-pending-text;
+  }
+
+  .skip-link:focus {
+    @apply absolute top-2 left-2 z-10 rounded bg-white px-3 py-2;
+  }
+}
