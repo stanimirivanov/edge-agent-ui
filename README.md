@@ -64,3 +64,8 @@ leaves no generated guide. Ordinary browser runs execute the same assertions.
 
 See the [stack decision](docs/adr/0002-build-a-static-solid-workspace.md)
 and [pinned browser contract](docs/adr/0001-pin-the-browser-api-schema.md).
+
+## Release the UI image
+
+See the [release and deployment handoff guide](docs/releasing.md) for the
+container smoke test, tag workflow, and GitOps verification inputs.
