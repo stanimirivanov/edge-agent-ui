@@ -1,7 +1,10 @@
 # EdgeAgent UI
 
 Browser workspace for EdgeAgent research and dry-run workflows. The standard app
-provides Overview and Research pages and shows Gateway unavailable.
+provides Overview and a Research outcome read by Request ID through the relative,
+same-origin Gateway route. Gateway determines the caller's scope and disclosure
+rights. A local preview needs a Gateway route and verified identity to read
+outcomes.
 
 ## Run locally
 
@@ -34,12 +37,16 @@ pnpm guide:generate
 
 `pnpm check` runs formatting and lint checks, both type checks, import
 boundary checks, component and harness tests, and the production build.
+It also verifies the [Gateway contract pin](contracts/research-outcome/pin.json)
+and checks that the committed client can be reproduced. Run
+`pnpm generate:browser-client` to regenerate the client from the vendored
+publication.
 Browser commands build the standard app and synthetic Research preview. They
 run on consecutive loopback ports, 4173 and 4174 by default. Set
 `EDGEAGENT_E2E_PORT` to choose the first port.
 
 `pnpm guide:generate` runs the tagged walkthroughs and writes `guide-output.html`.
-Open it in a browser for the Gateway status walkthrough and the three synthetic
+Open it in a browser for the Research workspace walkthrough and the three synthetic
 Research outcomes. The browser captures each screenshot after its step passes. A failed run
 leaves no generated guide. Ordinary browser runs execute the same assertions.
 

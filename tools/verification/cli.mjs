@@ -14,7 +14,14 @@ const browserProjects = [
 const groups = new Map([
   [
     "acceptance",
-    [["style:check"], ["typecheck"], ["architecture"], ["test"], ["build"]],
+    [
+      ["check:browser-client"],
+      ["style:check"],
+      ["typecheck"],
+      ["architecture"],
+      ["test"],
+      ["build"],
+    ],
   ],
   ["browser", [...buildPreviews, browserProjects]],
   [

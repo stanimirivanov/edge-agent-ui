@@ -7,10 +7,6 @@ export class ShellPage {
     return this.page.getByRole("heading", { level: 1 });
   }
 
-  get status() {
-    return this.page.getByRole("status");
-  }
-
   workspace(name: "Overview" | "Research") {
     return this.page.getByRole("navigation").getByRole("link", { name });
   }

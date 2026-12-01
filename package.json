@@ -15,6 +15,8 @@
     "style:check": "biome ci .",
     "architecture": "depcruise --config .dependency-cruiser.cjs apps/web/src",
     "test": "pnpm --filter @edge-agent/web test && node --test tools/*/*.test.mjs",
+    "generate:browser-client": "node apps/web/tools/generate-research-client.mjs --write",
+    "check:browser-client": "node apps/web/tools/generate-research-client.mjs --check",
     "check": "node tools/verification/cli.mjs --group acceptance",
     "e2e": "node tools/verification/cli.mjs --group browser",
     "guide:generate": "node tools/verification/cli.mjs --group user-guide",
