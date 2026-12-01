@@ -12,8 +12,7 @@ export function readPinnedContract(vendor, name) {
   const manifest = JSON.parse(
     readFileSync(new URL("manifest.json", release), "utf8"),
   );
-  const schemaUrl = new URL("openapi.json", release);
-  const published = readFileSync(schemaUrl);
+  const published = readFileSync(new URL("openapi.json", release));
   const digest = createHash("sha256").update(published).digest("hex");
   const mismatch = `The vendored ${vendor} contract does not match its pin.`;
   if (
@@ -37,5 +36,5 @@ export function readPinnedContract(vendor, name) {
   if (schema.servers.length !== 1 || schema.servers[0].url !== "/") {
     throw new Error(`Expected the ${vendor} contract to be same-origin.`);
   }
-  return { pin, schema, schemaUrl };
+  return { pin, schema, published };
 }
