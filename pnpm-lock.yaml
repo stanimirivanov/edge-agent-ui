@@ -171,6 +171,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.8
         version: 2.6.8
+      '@redocly/cli':
+        specifier: 2.85.0
+        version: 2.85.0
       '@types/node':
         specifier: 24.19.1
         version: 24.19.1
@@ -481,6 +484,11 @@ packages:
   '@playwright/test@1.65.1':
     resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
     engines: {node: '>=20'}
+    hasBin: true
+
+  '@redocly/cli@2.85.0':
+    resolution: {integrity: sha512-vRor95wUFFXFmwJa+WqS3Yx65ssAFTXLWU7N2nY30YhgBuNc/bfluLcNt/nA3RZc/duB6qGACi2Tdp+xEc/B4w==}
+    engines: {node: '>=22.12.0 || >=20.19.0 <21.0.0', npm: '>=10'}
     hasBin: true
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
@@ -1840,6 +1848,8 @@ snapshots:
   '@playwright/test@1.65.1':
     dependencies:
       playwright: 1.65.1
+
+  '@redocly/cli@2.85.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
