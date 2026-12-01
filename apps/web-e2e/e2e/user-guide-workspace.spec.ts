@@ -1,4 +1,5 @@
 import { expect, test } from "../fixtures/browser";
+import { mockSessionStatus } from "../fixtures/gateway";
 import { ResearchPage } from "../pages/research.page";
 import { ShellPage } from "../pages/shell.page";
 import { captureGuideStep } from "../user-guide/capture";
@@ -9,6 +10,7 @@ test(
   async ({ preview }, info) => {
     const shell = new ShellPage(preview);
     const research = new ResearchPage(preview);
+    await mockSessionStatus(preview);
 
     await test.step("Find Research from Overview", async () => {
       await shell.open();
@@ -28,10 +30,11 @@ test(
         "page",
       );
       await expect(research.requestId).toBeVisible();
-      await expect(research.readOutcome).toBeVisible();
+      await expect(research.signIn).toBeVisible();
+      await expect(research.readOutcome).toBeDisabled();
       await captureGuideStep(preview, info, {
         title: "Open Research",
-        body: "Select Research in Workspaces. Enter a Research Request ID and select Read outcome. The Gateway determines what you can view.",
+        body: "Select Research in Workspaces, then select Sign in. When sign-in returns you to Research, enter a Research Request ID and select Read outcome. The Gateway determines what you can view.",
       });
     });
   },

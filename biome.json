@@ -9,6 +9,8 @@
       "!**/playwright-report",
       "!**/pnpm-lock.yaml",
       "!guide-output.html",
+      "!contracts/browser-session/*/openapi.json",
+      "!contracts/browser-session/*/manifest.json",
       "!contracts/research-outcome/*/openapi.json",
       "!contracts/research-outcome/*/manifest.json"
     ]

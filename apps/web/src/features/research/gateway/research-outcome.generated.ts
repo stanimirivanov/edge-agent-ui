@@ -2,6 +2,7 @@
 // Source: https://github.com/stanimirivanov/edge-agent/blob/a6af2656385047896399eb0188e16edd9d2be400/crates/contracts/browser/research-outcome/1.0.0/openapi.json
 // SHA-256: 834a3eb812d0f631b9a8503a27d34f7268d06e83fd2f6b070adcbd1f61c514f0
 import { Schema } from "effect";
+import { gatewayRequest, hasGatewayJson } from "./browser-transport";
 
 const RequestId = Schema.String.check(
   Schema.isPattern(/^(?!(?:\.|\.\.)(?![\s\S]))/u).annotate({
@@ -155,7 +156,6 @@ type ResponseSchemas = typeof responses;
 export type GatewayOutcome = ResponseSchemas[keyof ResponseSchemas]["Type"];
 
 const isRequestId = Schema.is(RequestId);
-const mediaType = "application/json";
 const noStore = "no-store";
 
 export async function readResearchOutcome(
@@ -168,30 +168,9 @@ export async function readResearchOutcome(
     "/browser/v1/research-requests/" +
     encodeURIComponent(requestId) +
     "/outcome";
-  const response = await fetch(url, {
-    method: "GET",
-    mode: "same-origin",
-    credentials: "same-origin",
-    redirect: "error",
-    cache: "no-store",
-    headers: { Accept: mediaType },
-    signal,
-  });
+  const response = await gatewayRequest(url, "GET", signal);
   const status = response.status;
-  const contentType = response.headers
-    .get("Content-Type")
-    ?.split(";", 1)[0]
-    ?.trim()
-    .toLowerCase();
-  const cacheControl = response.headers
-    .get("Cache-Control")
-    ?.trim()
-    .toLowerCase();
-  if (
-    !Object.hasOwn(responses, status) ||
-    contentType !== mediaType ||
-    cacheControl !== noStore
-  ) {
+  if (!Object.hasOwn(responses, status) || !hasGatewayJson(response, noStore)) {
     return { status: "unavailable" };
   }
 

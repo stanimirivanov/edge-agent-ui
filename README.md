@@ -1,10 +1,14 @@
 # EdgeAgent UI
 
 Browser workspace for EdgeAgent research and dry-run workflows. The standard app
-provides Overview and a Research outcome read by Request ID through the relative,
-same-origin Gateway route. Gateway determines the caller's scope and disclosure
-rights. A local preview needs a Gateway route and verified identity to read
-outcomes.
+provides Overview and Research. From Research, select **Sign in** to start a
+Gateway session through Keycloak. When Gateway returns you to Research, enter a
+Request ID and select **Read outcome**. Gateway verifies the same-origin session
+and determines the caller's scope and disclosure rights. **Sign out of EdgeAgent**
+clears the displayed result and ends the Gateway session for this browser.
+
+The standard app needs the Gateway browser session and Research routes on the
+same origin. The synthetic Research preview runs independently.
 
 ## Run locally
 
@@ -37,10 +41,10 @@ pnpm guide:generate
 
 `pnpm check` runs formatting and lint checks, both type checks, import
 boundary checks, component and harness tests, and the production build.
-It also verifies the [Gateway contract pin](contracts/research-outcome/pin.json)
-and checks that the committed client can be reproduced. Run
-`pnpm generate:browser-client` to regenerate the client from the vendored
-publication.
+It also verifies the independent [Research outcome](contracts/research-outcome/pin.json)
+and [Browser Session](contracts/browser-session/pin.json) pins and checks that
+both committed clients can be reproduced. Run `pnpm generate:browser-client`
+to regenerate both clients from the vendored publications.
 Browser commands build the standard app and synthetic Research preview. They
 run on consecutive loopback ports, 4173 and 4174 by default. Set
 `EDGEAGENT_E2E_PORT` to choose the first port.

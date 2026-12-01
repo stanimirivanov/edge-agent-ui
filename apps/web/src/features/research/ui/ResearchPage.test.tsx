@@ -4,7 +4,13 @@ import { ResearchPage } from "./ResearchPage";
 
 test("offers a Request ID form before an outcome is requested", () => {
   const view = render(() => (
-    <ResearchPage readOutcome={() => Promise.resolve({ status: "pending" })} />
+    <ResearchPage
+      outcome={undefined}
+      readOutcome={() => {}}
+      session="authenticated"
+      signInPath="/browser/v1/session/sign-in"
+      signOut={() => {}}
+    />
   ));
   expect(view.getByRole("heading", { name: "Research" })).toBeTruthy();
   expect(view.getByRole("textbox", { name: "Request ID" })).toBeTruthy();

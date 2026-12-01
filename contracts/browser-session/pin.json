@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/stanimirivanov/edge-agent",
+  "commit": "be32ca84320c6b5365dd8bbcc0696768b6481aed",
+  "directory": "crates/contracts/browser/session/1.0.0",
+  "contract": "edgeagent.gateway.browser.session",
+  "version": "1.0.0",
+  "sha256": "bc6ffe4232dbfeda02151dafd5e07aa58cd6313d92142c94a07b1d901bfb2458"
+}

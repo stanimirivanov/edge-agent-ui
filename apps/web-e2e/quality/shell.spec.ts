@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../fixtures/browser";
+import { mockSessionStatus } from "../fixtures/gateway";
+import { ResearchPage } from "../pages/research.page";
 import { ShellPage } from "../pages/shell.page";
 
 test.use({ viewport: { width: 360, height: 740 } });
@@ -27,8 +29,11 @@ test("Research has no automated accessibility violations", async ({
   preview,
 }) => {
   const shell = new ShellPage(preview);
+  const research = new ResearchPage(preview);
+  await mockSessionStatus(preview);
   await shell.open("/research");
   await expect(shell.heading).toHaveText("Research");
+  await expect(research.signIn).toBeVisible();
 
   const scan = await new AxeBuilder({ page: preview })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
