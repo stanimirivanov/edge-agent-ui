@@ -30,6 +30,7 @@ const messages = {
 } satisfies Record<OutcomeStatus, string>;
 
 export function ResearchPage(props: {
+  canSignOut: boolean;
   outcome: GatewayOutcome | "reading" | undefined;
   readOutcome: (requestId: string) => void;
   session: ResearchSessionStatus;
@@ -70,14 +71,7 @@ export function ResearchPage(props: {
         <Show when={props.session === "sign_in_required"}>
           <a href={props.signInPath}>Sign in</a>
         </Show>
-        <Show
-          when={
-            props.session === "authenticated" ||
-            props.session === "access_denied" ||
-            props.session === "signing_out" ||
-            props.session === "sign_out_failed"
-          }
-        >
+        <Show when={props.canSignOut}>
           <button
             type="button"
             onClick={props.signOut}

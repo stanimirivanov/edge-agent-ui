@@ -9,22 +9,12 @@ import {
 export function createResearchGateway() {
   const runtime = ManagedRuntime.make(Layer.empty);
   onCleanup(() => void runtime.dispose());
-  let pendingSignOut: Promise<boolean> | undefined;
 
   return {
     readOutcome: (requestId: string, signal: AbortSignal) =>
       runtime.runPromise(readResearchOutcomeEffect(requestId), { signal }),
-    readSession: async (signal: AbortSignal) => {
-      if (pendingSignOut) await pendingSignOut;
-      return runtime.runPromise(readBrowserSessionEffect(), { signal });
-    },
-    endSession: () => {
-      pendingSignOut ??= runtime
-        .runPromise(endBrowserSessionEffect())
-        .finally(() => {
-          pendingSignOut = undefined;
-        });
-      return pendingSignOut;
-    },
+    readSession: (signal: AbortSignal) =>
+      runtime.runPromise(readBrowserSessionEffect(), { signal }),
+    endSession: () => runtime.runPromise(endBrowserSessionEffect()),
   };
 }

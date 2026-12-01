@@ -130,6 +130,82 @@ test("session expiry clears a displayed outcome without another lookup", async (
   await expect(research.digestOnPage(evidenceDigest)).toHaveCount(0);
 });
 
+test("returning to Research after a session is replaced requires a fresh lookup", async ({
+  preview,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error("The scenario requires a preview origin");
+  const research = new ResearchPage(preview);
+  const callback = new URL(callbackPath, baseURL).href;
+  const originalCookie = `${sessionCookie}=original-session`;
+  const replacementCookie = `${sessionCookie}=replacement-session`;
+  const statusCookies: string[] = [];
+  const delayedStatus = pause();
+
+  async function completeSignIn(page: Page, cookie: string) {
+    await page.route(callback, (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { ...noStore, "Set-Cookie": `${cookie}; ${cookieAttributes}` },
+        body: "Signed in",
+      }),
+    );
+    await page.goto(callback);
+  }
+
+  await completeSignIn(preview, originalCookie);
+  await preview.route(sessionPath, async (route) => {
+    const cookie = (await route.request().headerValue("cookie")) ?? "";
+    statusCookies.push(cookie);
+    if (cookie.includes(replacementCookie)) await delayedStatus.waiting;
+    await route.fulfill({
+      status: 200,
+      headers: noStore,
+      json: { status: "authenticated" },
+    });
+  });
+
+  try {
+    await research.open();
+    await expect(research.readOutcome).toBeEnabled();
+    await mockOutcome(preview, 200, published);
+    await research.read(requestId);
+    await expect(research.evidenceDigest(evidenceDigest)).toBeVisible();
+
+    await preview.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        value: "hidden",
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect(research.digestOnPage(evidenceDigest)).toHaveCount(0);
+
+    const otherTab = await preview.context().newPage();
+    await completeSignIn(otherTab, replacementCookie);
+    await otherTab.close();
+    await Promise.all([
+      preview.waitForRequest(
+        (request) => new URL(request.url()).pathname === sessionPath,
+      ),
+      preview.evaluate(() => {
+        Object.defineProperty(document, "visibilityState", {
+          value: "visible",
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }),
+    ]);
+    await expect(research.readOutcome).toBeDisabled();
+    delayedStatus.resume();
+    await expect(research.readOutcome).toBeEnabled();
+    await expect(research.outcome).toHaveCount(0);
+    expect(statusCookies).toContain(originalCookie);
+    expect(statusCookies).toContain(replacementCookie);
+  } finally {
+    delayedStatus.resume();
+  }
+});
+
 test("read a scoped published ranking and its evidence references", async ({
   preview,
   baseURL,
@@ -348,6 +424,89 @@ test("sign-out clears a displayed outcome and can retry an unconfirmed reply", a
     await expect(research.signIn).toBeVisible();
   } finally {
     delayedReply.resume();
+  }
+});
+
+test("an unavailable session check keeps sign-out available for a known session", async ({
+  preview,
+}) => {
+  const research = await openSignedInResearch(preview);
+  await mockOutcome(preview, 200, published);
+  await research.read(requestId);
+  await expect(research.evidenceDigest(evidenceDigest)).toBeVisible();
+
+  await mockSessionStatus(preview, 503, "unavailable");
+  await preview.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(research.sessionStatus).toHaveText(
+    "Browser session unavailable.",
+  );
+  await expect(research.readOutcome).toBeDisabled();
+  await expect(research.outcome).toHaveCount(0);
+  await expect(research.signOut).toBeEnabled();
+
+  const signOutPath = `${sessionPath}/sign-out`;
+  await preview.route(signOutPath, (route) =>
+    route.fulfill({ status: 204, headers: noStore }),
+  );
+  const [request] = await Promise.all([
+    preview.waitForRequest(
+      (request) => new URL(request.url()).pathname === signOutPath,
+    ),
+    research.signOut.click(),
+  ]);
+  expect(request.method()).toBe("POST");
+  await expect(research.signIn).toBeVisible();
+  await expect(research.signOut).toHaveCount(0);
+});
+
+test("an unconfirmed sign-out stays retryable after navigating away from Research", async ({
+  preview,
+}) => {
+  const research = await openSignedInResearch(preview);
+  const shell = new ShellPage(preview);
+  const signOutPath = `${sessionPath}/sign-out`;
+  const delayedSignOut = pause();
+  await preview.route(
+    signOutPath,
+    async (route) => {
+      await delayedSignOut.waiting;
+      await route.fulfill({ status: 503, headers: noStore });
+    },
+    { times: 1 },
+  );
+
+  try {
+    await Promise.all([
+      preview.waitForRequest(
+        (request) => new URL(request.url()).pathname === signOutPath,
+      ),
+      research.signOut.click(),
+    ]);
+    await shell.workspace("Overview").click();
+    await expect(shell.heading).toHaveText("Overview");
+    await shell.workspace("Research").click();
+    await expect(research.readOutcome).toBeDisabled();
+
+    delayedSignOut.resume();
+    await expect(research.sessionStatus).toHaveText(
+      "Could not sign out. Try again.",
+    );
+    await expect(research.readOutcome).toBeDisabled();
+    await shell.workspace("Overview").click();
+    await shell.workspace("Research").click();
+    await expect(research.sessionStatus).toHaveText(
+      "Could not sign out. Try again.",
+    );
+    await expect(research.readOutcome).toBeDisabled();
+    await expect(research.signOut).toBeEnabled();
+
+    await preview.route(signOutPath, (route) =>
+      route.fulfill({ status: 204, headers: noStore }),
+    );
+    await research.signOut.click();
+    await expect(research.signIn).toBeVisible();
+  } finally {
+    delayedSignOut.resume();
   }
 });
 

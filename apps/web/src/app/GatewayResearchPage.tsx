@@ -11,15 +11,33 @@ const sessionCheckIntervalMs = 30_000;
 
 export function createGatewayResearchRoute() {
   const gateway = createResearchGateway();
+  const [session, setSession] = createSignal<ResearchSessionStatus>("checking");
+  const [mayHaveSession, setMayHaveSession] = createSignal(false);
+  const signOutUnconfirmed = () =>
+    session() === "signing_out" || session() === "sign_out_failed";
+
+  function recordSession(status: ResearchSessionStatus) {
+    batch(() => {
+      if (status === "authenticated" || status === "access_denied") {
+        setMayHaveSession(true);
+      } else if (status === "sign_in_required") {
+        setMayHaveSession(false);
+      }
+      setSession(status);
+    });
+  }
+
+  async function endSession() {
+    setSession("signing_out");
+    const ended = await gateway.endSession().catch(() => false);
+    recordSession(ended ? "sign_in_required" : "sign_out_failed");
+  }
 
   return function GatewayResearchRoute() {
-    const [session, setSession] =
-      createSignal<ResearchSessionStatus>("checking");
     const [outcome, setOutcome] = createSignal<GatewayOutcome | "reading">();
     let statusRequest: AbortController | undefined;
     let nextStatusCheck: number | undefined;
     let currentRead: AbortController | undefined;
-    let active = true;
 
     function clearOutcome() {
       currentRead?.abort();
@@ -30,7 +48,7 @@ export function createGatewayResearchRoute() {
     function updateSession(status: ResearchSessionStatus) {
       batch(() => {
         if (status !== "authenticated") clearOutcome();
-        setSession(status);
+        recordSession(status);
       });
     }
 
@@ -44,8 +62,7 @@ export function createGatewayResearchRoute() {
       if (
         document.visibilityState !== "visible" ||
         statusRequest ||
-        session() === "signing_out" ||
-        session() === "sign_out_failed"
+        signOutUnconfirmed()
       )
         return;
       window.clearTimeout(nextStatusCheck);
@@ -71,39 +88,44 @@ export function createGatewayResearchRoute() {
       }
     }
 
+    function suspendSession() {
+      stopSessionCheck();
+      if (session() === "authenticated") updateSession("checking");
+    }
+
     function checkVisibleSession() {
       if (document.visibilityState === "visible") {
         void checkSession();
       } else {
-        stopSessionCheck();
+        suspendSession();
       }
     }
 
     onMount(() => {
       window.addEventListener("focus", checkVisibleSession);
+      window.addEventListener("pagehide", suspendSession);
+      window.addEventListener("pageshow", checkVisibleSession);
       document.addEventListener("visibilitychange", checkVisibleSession);
       checkVisibleSession();
     });
 
     onCleanup(() => {
-      active = false;
       window.removeEventListener("focus", checkVisibleSession);
+      window.removeEventListener("pagehide", suspendSession);
+      window.removeEventListener("pageshow", checkVisibleSession);
       document.removeEventListener("visibilitychange", checkVisibleSession);
       stopSessionCheck();
       currentRead?.abort();
+      if (!signOutUnconfirmed()) setSession("checking");
     });
 
-    async function signOut() {
-      if (session() === "signing_out") return;
+    function signOut() {
+      if (!mayHaveSession() || session() === "signing_out") return;
       stopSessionCheck();
-      updateSession("signing_out");
-      try {
-        const ended = await gateway.endSession();
-        if (active)
-          updateSession(ended ? "sign_in_required" : "sign_out_failed");
-      } catch {
-        if (active) updateSession("sign_out_failed");
-      }
+      batch(() => {
+        clearOutcome();
+        void endSession();
+      });
     }
 
     async function readOutcome(requestId: string) {
@@ -131,11 +153,12 @@ export function createGatewayResearchRoute() {
 
     return (
       <ResearchPage
+        canSignOut={mayHaveSession()}
         outcome={outcome()}
         readOutcome={(requestId) => void readOutcome(requestId)}
         session={session()}
         signInPath={browserSignInPath}
-        signOut={() => void signOut()}
+        signOut={signOut}
       />
     );
   };

@@ -5,6 +5,7 @@ import { ResearchPage } from "./ResearchPage";
 test("offers a Request ID form before an outcome is requested", () => {
   const view = render(() => (
     <ResearchPage
+      canSignOut
       outcome={undefined}
       readOutcome={() => {}}
       session="authenticated"
