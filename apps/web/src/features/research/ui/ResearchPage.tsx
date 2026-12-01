@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, Show } from "solid-js";
+import { Show } from "solid-js";
 import type { GatewayOutcome } from "../gateway/research-outcome.generated";
 import {
   AbstentionOutcome,
@@ -6,12 +6,18 @@ import {
   PublishedOutcome,
 } from "./GatewayOutcomeDetails";
 
-type ReadOutcome = (
-  requestId: string,
-  signal: AbortSignal,
-) => Promise<GatewayOutcome>;
-
 type OutcomeStatus = Exclude<GatewayOutcome, { request_id: string }>["status"];
+
+const sessionMessages = {
+  checking: "Checking browser session…",
+  authenticated: "",
+  sign_in_required: "Sign-in required.",
+  access_denied: "Access denied.",
+  unavailable: "Browser session unavailable.",
+  signing_out: "Signing out…",
+  sign_out_failed: "Could not sign out. Try again.",
+};
+export type ResearchSessionStatus = keyof typeof sessionMessages;
 
 const messages = {
   pending: "Outcome pending.",
@@ -23,55 +29,59 @@ const messages = {
   unavailable: "Research outcome unavailable.",
 } satisfies Record<OutcomeStatus, string>;
 
-export function ResearchPage(props: { readOutcome: ReadOutcome }) {
-  const [outcome, setOutcome] = createSignal<GatewayOutcome | "reading">();
-  let currentRead: AbortController | undefined;
-  onCleanup(() => currentRead?.abort());
-
+export function ResearchPage(props: {
+  canSignOut: boolean;
+  outcome: GatewayOutcome | "reading" | undefined;
+  readOutcome: (requestId: string) => void;
+  session: ResearchSessionStatus;
+  signInPath: string;
+  signOut: () => void;
+}) {
   const details = () => {
-    const result = outcome();
+    const result = props.outcome;
     if (result && result !== "reading" && "request_id" in result) return result;
   };
 
   const status = () => {
-    const result = outcome();
+    const result = props.outcome;
     if (result === "reading") return "Reading Research outcome…";
     if (result && !("request_id" in result)) return messages[result.status];
   };
 
   const invalidRequest = () => {
-    const result = outcome();
+    const result = props.outcome;
     return (
       result && result !== "reading" && result.status === "invalid_request"
     );
   };
 
-  async function submit(
-    event: SubmitEvent & { currentTarget: HTMLFormElement },
-  ) {
+  function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
     const requestId = new FormData(event.currentTarget).get("request-id");
-    if (typeof requestId !== "string") return;
-
-    currentRead?.abort();
-    const read = new AbortController();
-    currentRead = read;
-    setOutcome("reading");
-
-    try {
-      const result = await props.readOutcome(requestId, read.signal);
-      if (!read.signal.aborted) setOutcome(result);
-    } catch {
-      if (!read.signal.aborted) setOutcome({ status: "unavailable" });
-    } finally {
-      if (currentRead === read) currentRead = undefined;
-    }
+    if (typeof requestId === "string") props.readOutcome(requestId);
   }
 
   return (
     <>
       <h1>Research</h1>
-      <form class="research-lookup" onSubmit={(event) => void submit(event)}>
+      <div class="research-session">
+        <p role="status" aria-label="Browser session" aria-atomic="true">
+          {sessionMessages[props.session]}
+        </p>
+        <Show when={props.session === "sign_in_required"}>
+          <a href={props.signInPath}>Sign in</a>
+        </Show>
+        <Show when={props.canSignOut}>
+          <button
+            type="button"
+            onClick={props.signOut}
+            disabled={props.session === "signing_out"}
+          >
+            Sign out of EdgeAgent
+          </button>
+        </Show>
+      </div>
+      <form class="research-lookup" onSubmit={submit}>
         <label for="research-request-id">Request ID</label>
         <div>
           <input
@@ -83,13 +93,16 @@ export function ResearchPage(props: { readOutcome: ReadOutcome }) {
             aria-invalid={invalidRequest() || undefined}
             aria-describedby={invalidRequest() ? "research-status" : undefined}
           />
-          <button type="submit">Read outcome</button>
+          <button type="submit" disabled={props.session !== "authenticated"}>
+            Read outcome
+          </button>
         </div>
       </form>
       <div
         id="research-status"
         class="research-lookup-status"
         role="status"
+        aria-label="Research lookup"
         aria-atomic="true"
       >
         {status()}

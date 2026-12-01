@@ -4,7 +4,23 @@ export class ResearchPage {
   constructor(private readonly page: Page) {}
 
   get status() {
-    return this.page.getByRole("status");
+    return this.page.getByRole("status", { name: "Research lookup" });
+  }
+
+  get sessionStatus() {
+    return this.page.getByRole("status", { name: "Browser session" });
+  }
+
+  get previewStatus() {
+    return this.page.getByRole("status", { name: "Research preview" });
+  }
+
+  get signIn() {
+    return this.page.getByRole("link", { name: "Sign in", exact: true });
+  }
+
+  get signOut() {
+    return this.page.getByRole("button", { name: "Sign out of EdgeAgent" });
   }
 
   get outcome() {

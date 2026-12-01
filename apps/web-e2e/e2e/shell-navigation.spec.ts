@@ -1,10 +1,12 @@
 import { expect, test } from "../fixtures/browser";
+import { mockSessionStatus } from "../fixtures/gateway";
 import { ResearchPage } from "../pages/research.page";
 import { ShellPage } from "../pages/shell.page";
 
 test("open Research directly and return to Overview", async ({ preview }) => {
   const shell = new ShellPage(preview);
   const research = new ResearchPage(preview);
+  await mockSessionStatus(preview);
   await shell.open("/research");
   await expect(shell.heading).toHaveText("Research");
   await expect(research.requestId).toBeVisible();
@@ -23,6 +25,7 @@ test("the standard app does not activate fixtures from a sample URL", async ({
   const shell = new ShellPage(preview);
   const research = new ResearchPage(preview);
   const scripts: Promise<string>[] = [];
+  await mockSessionStatus(preview);
   preview.on("response", (response) => {
     if (response.request().resourceType() === "script") {
       scripts.push(response.text());

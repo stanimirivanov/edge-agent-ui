@@ -80,6 +80,19 @@
     @apply grid max-w-3xl gap-2;
   }
 
+  .research-session {
+    @apply mb-5 flex flex-wrap items-center gap-3 text-sm text-muted;
+  }
+
+  .research-session a,
+  .research-session button {
+    @apply font-semibold text-ink;
+  }
+
+  .research-session button {
+    @apply rounded-md border border-teal-900/45 px-3 py-1.5 hover:bg-teal-50;
+  }
+
   .research-lookup label {
     @apply text-sm font-semibold;
   }
@@ -94,6 +107,11 @@
 
   .research-lookup button {
     @apply rounded-md bg-rail px-4 py-2 text-sm font-semibold text-rail-text hover:bg-rail-active;
+  }
+
+  .research-lookup button:disabled,
+  .research-session button:disabled {
+    @apply cursor-not-allowed opacity-55;
   }
 
   .research-lookup-status:not(:empty) {

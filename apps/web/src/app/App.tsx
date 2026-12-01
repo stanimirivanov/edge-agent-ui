@@ -1,11 +1,7 @@
 import { A, Route, Router, useSearchParams } from "@solidjs/router";
 import { type ParentProps, Show } from "solid-js";
-import {
-  makeResearchExamples,
-  ResearchPage,
-  ResearchPreview,
-} from "../features/research";
-import { createResearchReader } from "./research-reader";
+import { makeResearchExamples, ResearchPreview } from "../features/research";
+import { createGatewayResearchRoute } from "./GatewayResearchPage";
 
 const previewResearch = import.meta.env.MODE === "research-fixtures";
 
@@ -40,7 +36,11 @@ function Shell(props: ParentProps) {
       </header>
       <main id="workspace" tabIndex={-1}>
         <Show when={previewResearch}>
-          <p class="connection connection-preview" role="status">
+          <p
+            class="connection connection-preview"
+            role="status"
+            aria-label="Research preview"
+          >
             Synthetic research preview
           </p>
         </Show>
@@ -68,15 +68,10 @@ function UnknownPage() {
   );
 }
 
-function setupGatewayResearchPage() {
-  const readOutcome = createResearchReader();
-  return () => <ResearchPage readOutcome={readOutcome} />;
-}
-
 export function App() {
   const ResearchRoute = previewResearch
     ? FixtureResearchPage
-    : setupGatewayResearchPage();
+    : createGatewayResearchRoute();
 
   return (
     <Router root={Shell} explicitLinks>

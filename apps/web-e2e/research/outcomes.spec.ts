@@ -9,7 +9,9 @@ test(
     const research = new ResearchPage(preview);
     await test.step("Read a published Research artifact", async () => {
       await research.open();
-      await expect(research.status).toHaveText("Synthetic research preview");
+      await expect(research.previewStatus).toHaveText(
+        "Synthetic research preview",
+      );
       await expect(research.sample("Published artifact")).toHaveAttribute(
         "aria-pressed",
         "true",
