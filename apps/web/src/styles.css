@@ -76,6 +76,68 @@
     @apply bg-teal-100 text-teal-950;
   }
 
+  .research-lookup {
+    @apply grid max-w-3xl gap-2;
+  }
+
+  .research-lookup label {
+    @apply text-sm font-semibold;
+  }
+
+  .research-lookup > div {
+    @apply flex flex-wrap gap-3;
+  }
+
+  .research-lookup input {
+    @apply min-w-0 flex-auto rounded-md border border-teal-900/45 bg-white px-3 py-2;
+  }
+
+  .research-lookup button {
+    @apply rounded-md bg-rail px-4 py-2 text-sm font-semibold text-rail-text hover:bg-rail-active;
+  }
+
+  .research-lookup-status:not(:empty) {
+    @apply mt-4 text-sm text-muted;
+  }
+
+  .research-gateway-outcome {
+    @apply mt-6 max-w-3xl;
+  }
+
+  .research-gateway-outcome code,
+  .research-references td {
+    overflow-wrap: anywhere;
+  }
+
+  .research-references {
+    @apply border-t border-teal-900/15 px-5 py-5 sm:px-7;
+  }
+
+  .research-references h3 {
+    @apply mb-3 font-semibold;
+  }
+
+  .research-references table {
+    @apply w-full table-fixed text-left text-sm tabular-nums;
+  }
+
+  .research-references th,
+  .research-references td {
+    @apply border-b border-teal-900/15 p-2 align-top;
+  }
+
+  .research-references li + li {
+    @apply mt-4 border-t border-teal-900/15 pt-4;
+  }
+
+  .research-references dl {
+    @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 text-sm;
+  }
+
+  .research-references dt {
+    @apply text-muted;
+  }
+
   .research-layout {
     @apply mt-7 grid max-w-6xl items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)];
   }
@@ -127,6 +189,7 @@
 
   .research-request {
     @apply mb-1 text-sm font-medium text-muted;
+    overflow-wrap: anywhere;
   }
 
   .research-outcome-header h2 {
@@ -151,6 +214,7 @@
 
   .research-facts dt {
     @apply mb-1 text-sm font-medium text-muted;
+    overflow-wrap: anywhere;
   }
 
   .research-facts dd {

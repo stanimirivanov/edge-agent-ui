@@ -36,3 +36,4 @@ export const test = base.extend<{ preview: Page }>({
 });
 
 export { expect } from "@playwright/test";
+export type { Page };

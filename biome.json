@@ -8,7 +8,9 @@
       "!**/test-results",
       "!**/playwright-report",
       "!**/pnpm-lock.yaml",
-      "!guide-output.html"
+      "!guide-output.html",
+      "!contracts/research-outcome/*/openapi.json",
+      "!contracts/research-outcome/*/manifest.json"
     ]
   },
   "formatter": { "indentStyle": "space" },
