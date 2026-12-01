@@ -43,8 +43,16 @@ pnpm guide:generate
 boundary checks, component and harness tests, and the production build.
 It also verifies the independent [Research outcome](contracts/research-outcome/pin.json)
 and [Browser Session](contracts/browser-session/pin.json) pins and checks that
-both committed clients can be reproduced. Run `pnpm generate:browser-client`
-to regenerate both clients from the vendored publications.
+both committed clients can be reproduced. Redocly then checks the pinned
+Research outcome schema against its OpenAPI specification ruleset. Run
+`pnpm generate:browser-client` to regenerate both clients from the vendored
+publications.
+
+Run `pnpm docs:browser-api` from the workspace root to verify the Research outcome
+pin and build the local API reference. Open `dist/browser-api/research-outcome.html`
+in a browser. The workspace ignores the generated HTML, and Redocly telemetry
+is disabled for the CLI and the generated reference.
+
 Browser commands build the standard app and synthetic Research preview. They
 run on consecutive loopback ports, 4173 and 4174 by default. Set
 `EDGEAGENT_E2E_PORT` to choose the first port.

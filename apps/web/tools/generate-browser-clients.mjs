@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { SchemaRepresentation } from "effect";
+import { readPinnedContract } from "./browser-contract-pin.mjs";
 
 const root = new URL("../../../", import.meta.url);
 const gatewayDir = "apps/web/src/features/research/gateway";
@@ -14,47 +14,12 @@ if (!["--write", "--check"].includes(mode) || process.argv.length !== 3) {
 generateResearchClient();
 generateSessionClient();
 
-function readPinnedContract(vendor, name) {
-  const contractDir = new URL(`contracts/${vendor}/`, root);
-  const pin = JSON.parse(
-    readFileSync(new URL("pin.json", contractDir), "utf8"),
-  );
-  const release = new URL(`${pin.version}/`, contractDir);
-  const manifest = JSON.parse(
-    readFileSync(new URL("manifest.json", release), "utf8"),
-  );
-  const published = readFileSync(new URL("openapi.json", release));
-  const digest = createHash("sha256").update(published).digest("hex");
-  const schema = JSON.parse(published.toString("utf8"));
-  if (
-    !/^[0-9a-f]{40}$/.test(pin.commit) ||
-    pin.repository !== "https://github.com/stanimirivanov/edge-agent" ||
-    pin.directory !== `crates/contracts/browser/${name}/${pin.version}` ||
-    pin.contract !== `edgeagent.gateway.browser.${name}` ||
-    manifest.contract !== pin.contract ||
-    manifest.version !== pin.version ||
-    manifest.schema !== "openapi.json" ||
-    manifest.sha256 !== pin.sha256 ||
-    digest !== pin.sha256 ||
-    schema.info.version !== pin.version
-  ) {
-    throw new Error(`The vendored ${vendor} contract does not match its pin.`);
-  }
-  if (schema.servers.length !== 1 || schema.servers[0].url !== "/") {
-    throw new Error(`Expected the ${vendor} contract to be same-origin.`);
-  }
-  return {
-    pin,
-    schema,
-    noStore: schema.components.headers.NoStore.schema.const,
-  };
-}
-
 function generateResearchClient() {
-  const { pin, schema, noStore } = readPinnedContract(
+  const { pin, schema } = readPinnedContract(
     "research-outcome",
     "research-outcome",
   );
+  const noStore = schema.components.headers.NoStore.schema.const;
   const [[path, methods]] = Object.entries(schema.paths);
   const [[method, operation]] = Object.entries(methods);
   const [parameter] = operation.parameters;
@@ -129,10 +94,8 @@ export async function readResearchOutcome(
 }
 
 function generateSessionClient() {
-  const { pin, schema, noStore } = readPinnedContract(
-    "browser-session",
-    "session",
-  );
+  const { pin, schema } = readPinnedContract("browser-session", "session");
+  const noStore = schema.components.headers.NoStore.schema.const;
   const { path, operation } = findSessionOperation(
     schema,
     "get",

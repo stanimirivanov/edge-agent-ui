@@ -17,6 +17,8 @@
     "test": "pnpm --filter @edge-agent/web test && node --test tools/*/*.test.mjs",
     "generate:browser-client": "node apps/web/tools/generate-browser-clients.mjs --write",
     "check:browser-client": "node apps/web/tools/generate-browser-clients.mjs --check",
+    "lint:browser-api": "node apps/web/tools/research-contract.mjs lint",
+    "docs:browser-api": "node apps/web/tools/research-contract.mjs build-docs",
     "check": "node tools/verification/cli.mjs --group acceptance",
     "e2e": "node tools/verification/cli.mjs --group browser",
     "guide:generate": "node tools/verification/cli.mjs --group user-guide",
@@ -24,6 +26,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
+    "@redocly/cli": "2.85.0",
     "@types/node": "24.19.1",
     "dependency-cruiser": "18.7.2",
     "typescript": "7.0.2"

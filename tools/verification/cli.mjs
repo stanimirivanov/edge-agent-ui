@@ -16,6 +16,7 @@ const groups = new Map([
     "acceptance",
     [
       ["check:browser-client"],
+      ["lint:browser-api"],
       ["style:check"],
       ["typecheck"],
       ["architecture"],
