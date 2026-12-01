@@ -1,5 +1,6 @@
-import { For, type ParentProps, Show } from "solid-js";
+import { For, Show } from "solid-js";
 import type { ResearchExample } from "../model/example";
+import { Fact } from "./Fact";
 
 type PreviewProps = {
   examples: readonly ResearchExample[];
@@ -24,15 +25,6 @@ function Timestamp(props: { value: string }) {
     <time dateTime={props.value}>
       {timeFormat.format(new Date(props.value))}
     </time>
-  );
-}
-
-function Fact(props: ParentProps<{ label: string }>) {
-  return (
-    <div>
-      <dt>{props.label}</dt>
-      <dd>{props.children}</dd>
-    </div>
   );
 }
 

@@ -50,17 +50,12 @@ test("read a scoped published ranking and its evidence references", async ({
   expect(request.method()).toBe("GET");
   expect(request.postData()).toBeNull();
   expect(request.headers().authorization).toBeUndefined();
-  await expect(
-    research.outcome.getByRole("heading", { name: "Published artifact" }),
-  ).toBeVisible();
-  const rows = research.outcome
-    .getByRole("table", { name: "Ranking" })
-    .getByRole("row");
-  await expect(rows.nth(1)).toHaveText(/1\s*ARXQ\s*125/);
-  await expect(rows.nth(2)).toHaveText(/2\s*LUMQ\s*-75/);
+  await expect(research.outcomeHeading("Published artifact")).toBeVisible();
+  await expect(research.rankingRow(1)).toHaveText(/1\s*ARXQ\s*125/);
+  await expect(research.rankingRow(2)).toHaveText(/2\s*LUMQ\s*-75/);
   await expect(research.outcome).toContainText(artifactDigest);
-  await expect(research.outcome.getByText(evidenceDigest)).toBeVisible();
-  await expect(research.outcome.getByRole("link")).toHaveCount(0);
+  await expect(research.evidenceDigest(evidenceDigest)).toBeVisible();
+  await expect(research.outcomeLinks).toHaveCount(0);
 });
 
 test("an expired Research artifact exposes only its observed lifecycle", async ({
@@ -70,7 +65,7 @@ test("an expired Research artifact exposes only its observed lifecycle", async (
   await research.open();
   await mockOutcome(preview, 200, published);
   await research.read(requestId);
-  await expect(research.outcome.getByText(evidenceDigest)).toBeVisible();
+  await expect(research.evidenceDigest(evidenceDigest)).toBeVisible();
 
   await mockOutcome(preview, 410, {
     status: "expired",
@@ -78,17 +73,13 @@ test("an expired Research artifact exposes only its observed lifecycle", async (
     effective_at_ms: 0,
   });
   await research.read(requestId);
-  await expect(
-    research.outcome.getByRole("heading", { name: "Expired artifact" }),
-  ).toBeVisible();
+  await expect(research.outcomeHeading("Expired artifact")).toBeVisible();
   await expect(research.outcome).toContainText(requestId);
   await expect(research.outcome).toContainText("Effective at");
   await expect(research.outcome).toContainText("1970-01-01 00:00:00.000 UTC");
-  await expect(
-    research.outcome.getByRole("table", { name: "Ranking" }),
-  ).toHaveCount(0);
-  await expect(preview.getByText(evidenceDigest)).toHaveCount(0);
-  await expect(preview.getByText(artifactDigest)).toHaveCount(0);
+  await expect(research.ranking).toHaveCount(0);
+  await expect(research.digestOnPage(evidenceDigest)).toHaveCount(0);
+  await expect(research.digestOnPage(artifactDigest)).toHaveCount(0);
 });
 
 test("a terminal Abstention gives its reason and decision cutoff", async ({
@@ -104,21 +95,15 @@ test("a terminal Abstention gives its reason and decision cutoff", async ({
   });
 
   await research.read(requestId);
-  await expect(
-    research.outcome.getByRole("heading", { name: "Abstention" }),
-  ).toBeVisible();
+  await expect(research.outcomeHeading("Abstention")).toBeVisible();
   await expect(research.outcome).toContainText(requestId);
   await expect(research.outcome).toContainText("Insufficient history");
   await expect(research.outcome).toContainText("Decision cutoff");
   await expect(research.outcome).toContainText(
     "9007199254740991 ms since Unix epoch",
   );
-  await expect(
-    research.outcome.getByRole("table", { name: "Ranking" }),
-  ).toHaveCount(0);
-  await expect(research.outcome.getByText("Evidence references")).toHaveCount(
-    0,
-  );
+  await expect(research.ranking).toHaveCount(0);
+  await expect(research.evidenceReferences).toHaveCount(0);
 });
 
 test("access denied removes the previous published outcome", async ({
@@ -128,14 +113,14 @@ test("access denied removes the previous published outcome", async ({
   await research.open();
   await mockOutcome(preview, 200, published);
   await research.read(requestId);
-  await expect(research.outcome.getByText(evidenceDigest)).toBeVisible();
+  await expect(research.evidenceDigest(evidenceDigest)).toBeVisible();
 
   await mockOutcome(preview, 403, { status: "forbidden" });
   await research.read(requestId);
 
   await expect(research.status).toHaveText("Access denied.");
   await expect(research.outcome).toHaveCount(0);
-  await expect(preview.getByText(evidenceDigest)).toHaveCount(0);
+  await expect(research.digestOnPage(evidenceDigest)).toHaveCount(0);
 });
 
 test("Gateway observation states and identity requirements stay distinct", async ({
@@ -185,13 +170,13 @@ test("a reply outside the pinned contract clears the previous result", async ({
     await test.step(name, async () => {
       await mockOutcome(preview, 200, published);
       await research.read(requestId);
-      await expect(research.outcome.getByText(evidenceDigest)).toBeVisible();
+      await expect(research.evidenceDigest(evidenceDigest)).toBeVisible();
 
       await mockOutcome(preview, code, body);
       await research.read(requestId);
       await expect(research.status).toHaveText("Research outcome unavailable.");
       await expect(research.outcome).toHaveCount(0);
-      await expect(preview.getByText(evidenceDigest)).toHaveCount(0);
+      await expect(research.digestOnPage(evidenceDigest)).toHaveCount(0);
     });
   }
 });
@@ -202,7 +187,9 @@ test("a malformed Request ID cannot become a Gateway path", async ({
   const research = new ResearchPage(preview);
   await research.open();
   await research.read("..");
-  await expect(research.status).toContainText("Enter a valid Request ID");
+  await expect(research.status).toHaveText(
+    "Copy the Request ID exactly as provided and try again.",
+  );
   await expect(research.requestId).toHaveAttribute("aria-invalid", "true");
   await expect(research.outcome).toHaveCount(0);
 });

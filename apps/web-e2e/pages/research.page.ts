@@ -11,6 +11,34 @@ export class ResearchPage {
     return this.page.getByRole("article", { name: "Research outcome" });
   }
 
+  outcomeHeading(name: string) {
+    return this.outcome.getByRole("heading", { name });
+  }
+
+  get ranking() {
+    return this.outcome.getByRole("table", { name: "Ranking" });
+  }
+
+  rankingRow(position: number) {
+    return this.ranking.getByRole("row").nth(position);
+  }
+
+  get evidenceReferences() {
+    return this.outcome.getByText("Evidence references");
+  }
+
+  evidenceDigest(digest: string) {
+    return this.outcome.getByText(digest);
+  }
+
+  get outcomeLinks() {
+    return this.outcome.getByRole("link");
+  }
+
+  digestOnPage(digest: string) {
+    return this.page.getByText(digest);
+  }
+
   get requestId() {
     return this.page.getByRole("textbox", { name: "Request ID" });
   }

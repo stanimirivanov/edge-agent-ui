@@ -15,8 +15,7 @@ type OutcomeStatus = Exclude<GatewayOutcome, { request_id: string }>["status"];
 
 const messages = {
   pending: "Outcome pending.",
-  invalid_request:
-    "Enter a valid Request ID using up to 64 letters, digits, periods, underscores, or hyphens.",
+  invalid_request: "Copy the Request ID exactly as provided and try again.",
   unauthenticated: "Sign-in required.",
   forbidden: "Access denied.",
   not_observed: "Request not observed.",

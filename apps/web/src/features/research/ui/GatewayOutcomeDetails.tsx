@@ -1,5 +1,6 @@
 import { For, type ParentProps } from "solid-js";
 import type { GatewayOutcome } from "../gateway/research-outcome.generated";
+import { Fact } from "./Fact";
 
 function OutcomeTime(props: { milliseconds: number }) {
   const time = new Date(props.milliseconds);
@@ -21,24 +22,15 @@ export function PublishedOutcome(props: {
   return (
     <OutcomeCard title="Published artifact" requestId={outcome.request_id}>
       <dl class="research-facts">
-        <div>
-          <dt>Artifact digest</dt>
-          <dd>
-            <code>{outcome.artifact_digest}</code>
-          </dd>
-        </div>
-        <div>
-          <dt>Decision cutoff</dt>
-          <dd>
-            <OutcomeTime milliseconds={outcome.decision_at_ms} />
-          </dd>
-        </div>
-        <div>
-          <dt>Expiry bound</dt>
-          <dd>
-            <OutcomeTime milliseconds={outcome.expires_at_ms} />
-          </dd>
-        </div>
+        <Fact label="Artifact digest">
+          <code>{outcome.artifact_digest}</code>
+        </Fact>
+        <Fact label="Decision cutoff">
+          <OutcomeTime milliseconds={outcome.decision_at_ms} />
+        </Fact>
+        <Fact label="Expiry bound">
+          <OutcomeTime milliseconds={outcome.expires_at_ms} />
+        </Fact>
       </dl>
       <section class="research-references">
         <h3 id="ranking">Ranking</h3>
@@ -70,22 +62,13 @@ export function PublishedOutcome(props: {
             {(reference) => (
               <li>
                 <dl>
-                  <div>
-                    <dt>Instrument</dt>
-                    <dd>{reference.instrument}</dd>
-                  </div>
-                  <div>
-                    <dt>Evidence digest</dt>
-                    <dd>
-                      <code>{reference.digest}</code>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Available at</dt>
-                    <dd>
-                      <OutcomeTime milliseconds={reference.available_at_ms} />
-                    </dd>
-                  </div>
+                  <Fact label="Instrument">{reference.instrument}</Fact>
+                  <Fact label="Evidence digest">
+                    <code>{reference.digest}</code>
+                  </Fact>
+                  <Fact label="Available at">
+                    <OutcomeTime milliseconds={reference.available_at_ms} />
+                  </Fact>
                 </dl>
               </li>
             )}
@@ -140,12 +123,9 @@ export function ClosedOutcome(props: { outcome: Closed }) {
       tone="closed"
     >
       <dl class="research-facts">
-        <div>
-          <dt>Effective at</dt>
-          <dd>
-            <OutcomeTime milliseconds={props.outcome.effective_at_ms} />
-          </dd>
-        </div>
+        <Fact label="Effective at">
+          <OutcomeTime milliseconds={props.outcome.effective_at_ms} />
+        </Fact>
       </dl>
     </OutcomeCard>
   );
@@ -171,16 +151,10 @@ export function AbstentionOutcome(props: { outcome: Abstention }) {
       tone="abstained"
     >
       <dl class="research-facts">
-        <div>
-          <dt>Reason</dt>
-          <dd>{reasonLabels[props.outcome.reason]}</dd>
-        </div>
-        <div>
-          <dt>Decision cutoff</dt>
-          <dd>
-            <OutcomeTime milliseconds={props.outcome.decision_at_ms} />
-          </dd>
-        </div>
+        <Fact label="Reason">{reasonLabels[props.outcome.reason]}</Fact>
+        <Fact label="Decision cutoff">
+          <OutcomeTime milliseconds={props.outcome.decision_at_ms} />
+        </Fact>
       </dl>
     </OutcomeCard>
   );
